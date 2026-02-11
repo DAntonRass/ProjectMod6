@@ -1,0 +1,844 @@
+//
+//Author: Dominic Antonelli
+//Date: 2/10/26
+//Description: My website for displaying my 3 favorite shows. Now including forms for users to display their own favorites.
+//References: Assisted by Github Copilot
+//
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nico's Favorite Shows</title>
+    <link rel="stylesheet" href="themes/jquery.mobile.icons.min.css">
+    <link rel="stylesheet" href="themes/ProjectTheme.min.css" id="projectThemeCss">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Header - Logo and Title Section */
+        .header {
+            padding: 1rem;
+            text-align: center;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+
+        .header h1 {
+            font-size: 2rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .header p {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+
+        /* Navigation Bar - Fixed at top for all screen sizes */
+        .nav {
+            padding: 0;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+
+        .nav ul {
+            list-style: none;
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .nav li {
+            margin: 0;
+        }
+
+        .nav a {
+            display: block;
+            padding: 1rem 1.5rem;
+            text-decoration: none;
+            font-weight: bold;
+            transition: background-color 0.3s;
+        }
+
+        .nav a:hover {
+            background-color: transparent;
+        }
+
+        /* Main Content Area */
+        .main {
+            flex: 1;
+            padding: 2rem 1rem;
+        }
+
+        .content {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .intro {
+            padding: 2rem;
+            margin-bottom: 2rem;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        .intro p {
+            font-size: clamp(0.9rem, 2vw, 1.1rem);
+        }
+
+        .intro h2 {
+            margin-bottom: 1rem;
+            font-size: 1.8rem;
+        }
+
+        .shows-preview {
+            padding: 2rem;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        .shows-preview h2 {
+            margin-bottom: 1.5rem;
+            font-size: 1.8rem;
+            text-align: center;
+        }
+
+        .shows-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+            margin-top: 1.5rem;
+        }
+
+        .show-card {
+            background-color: #fff;
+            padding: 1.5rem;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            text-align: center;
+            border-left: 4px solid currentColor;
+            cursor: pointer;
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+
+        .show-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 4px 15px rgba(0,0,0,0.15);
+        }
+
+        .show-card h3 {
+            margin-bottom: 0.5rem;
+            font-size: 1.3rem;
+        }
+
+        .show-card p {
+            font-size: 0.9rem;
+            color: #666;
+        }
+
+        /* Footer - Copyright bar at bottom */
+        .footer {
+            text-align: center;
+            padding: 1rem;
+            margin-top: auto;
+        }
+
+        /* Responsive Design - Adapts font and layout for different devices */
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 1.5rem;
+            }
+
+            .header p {
+                font-size: 1rem;
+            }
+
+            .nav ul {
+                flex-direction: column;
+            }
+
+            .nav a {
+                padding: 0.8rem;
+                border-bottom: 1px solid currentColor;
+            }
+
+            .main {
+                padding: 1rem 0.5rem;
+            }
+
+            .intro, .shows-preview {
+                padding: 1.5rem;
+                margin-bottom: 1.5rem;
+            }
+
+            .intro h2, .shows-preview h2 {
+                font-size: 1.5rem;
+            }
+
+            .shows-grid {
+                grid-template-columns: 1fr;
+                gap: 1rem;
+            }
+
+            .show-card {
+                padding: 1rem;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .header h1 {
+                font-size: 1.3rem;
+            }
+
+            .intro, .shows-preview {
+                padding: 1rem;
+            }
+
+            .intro h2, .shows-preview h2 {
+                font-size: 1.3rem;
+            }
+        }
+        /* Simple single-page routing styles */
+        .page { display: none; }
+        .page.active { display: block; }
+        .page-header { display:flex; align-items:center; justify-content:space-between; }
+        .back-btn { background:transparent; color:inherit; border:1px solid currentColor; padding:6px 10px; border-radius:4px; cursor:pointer; }
+
+        /* Panel Sidebar Styles */
+        .panel {
+            background-color: inherit;
+            border: 2px solid currentColor;
+            border-radius: 8px;
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+
+        .panel h3 {
+            margin-top: 0;
+            margin-bottom: 1rem;
+            border-bottom: 2px solid currentColor;
+            padding-bottom: 0.5rem;
+        }
+
+        /* Favorites Grid with 4 Columns */
+        .favorites-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1.5rem;
+            margin-top: 1.5rem;
+        }
+
+        .favorite-item {
+            background-color: #fff;
+            border: 2px solid currentColor;
+            border-radius: 8px;
+            padding: 1rem;
+            text-align: center;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+
+        .favorite-item:hover {
+            transform: scale(1.05);
+            box-shadow: 0 4px 15px rgba(0,0,0,0.15);
+        }
+
+        .favorite-item h4 {
+            margin: 0 0 0.5rem 0;
+        }
+
+        .favorite-item p {
+            color: #666;
+            font-size: 0.9rem;
+            margin: 0.5rem 0;
+        }
+
+        .favorite-item .remove-btn {
+            background-color: transparent;
+            color: inherit;
+            border: 1px solid currentColor;
+            padding: 0.5rem 1rem;
+            border-radius: 4px;
+            cursor: pointer;
+            margin-top: 0.5rem;
+            font-size: 0.85rem;
+            transition: background-color 0.3s;
+        }
+
+        .favorite-item .remove-btn:hover {
+            background-color: transparent;
+        }
+
+        /* Add Favorite Form Styles */
+        .add-favorite-form {
+            background-color: inherit;
+            padding: 1rem;
+            border-radius: 8px;
+            margin-top: 1rem;
+        }
+
+        .add-favorite-form label {
+            display: block;
+            margin: 0.5rem 0 0.3rem 0;
+            color: inherit;
+            font-weight: bold;
+        }
+
+        .add-favorite-form input,
+        .add-favorite-form textarea {
+            width: 100%;
+            padding: 0.5rem;
+            margin-bottom: 0.8rem;
+            border: 1px solid currentColor;
+            border-radius: 4px;
+            font-family: Arial, sans-serif;
+        }
+
+        .add-favorite-form textarea {
+            resize: vertical;
+            min-height: 60px;
+        }
+
+        .add-favorite-form button {
+            background-color: transparent;
+            color: inherit;
+            padding: 0.7rem 1.5rem;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: background-color 0.3s;
+        }
+
+        .add-favorite-form button:hover {
+            background-color: transparent;
+        }
+
+        .add-favorite-form .form-message {
+            display: none;
+            margin-top: 1rem;
+            padding: 0.8rem;
+            border-radius: 4px;
+            text-align: center;
+        }
+
+        .add-favorite-form .success-msg {
+            background-color: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .add-favorite-form .error-msg {
+            background-color: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+
+        @media (max-width: 768px) {
+            .favorites-grid {
+                grid-template-columns: repeat(2, 1fr);
+                gap: 1rem;
+            }
+
+            .panel {
+                padding: 1rem;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .favorites-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header with Logo and Tagline -->
+        <header class="header ui-bar-inherit">
+            <h1>Nico's Favorite Shows</h1>
+            <p>Discover amazing stories through my top three TV series</p>
+        </header>
+
+        <!-- Navigation Bar - Fixed at top with 6 navigation links -->
+        <nav class="nav ui-bar-inherit">
+            <ul>
+                <li><a href="#home">Home</a></li>
+                <li><a href="#showsList">Shows List</a></li>
+                <li><a href="#hunterxhunter">Hunter x Hunter</a></li>
+                <li><a href="#onepiece">One Piece</a></li>
+                <li><a href="#shadows">What We Do In The Shadows</a></li>
+                <li><a href="#favorites">My Favorites</a></li>
+                <li><a href="#surveyForm">Survey</a></li>
+                <li><a href="#responses">Saved Responses</a></li>
+                <li><a href="references.html">References</a></li>
+            </ul>
+        </nav>
+
+        <!-- Main Content Area with Intro and Show Cards -->
+            <main id="home" class="main page">
+            <div class="content">
+                <!-- Introduction Paragraph -->
+                <section class="intro">
+                    <h2>Welcome to My World of Entertainment</h2>
+                    <p>Hello! I'm Nico, and I'm passionate about great storytelling through television. This website is dedicated to sharing my three absolute favorite shows that have captivated me with their incredible characters, compelling narratives, and unique worlds. Each of these series has left a lasting impression on me, and I want to share why they're so special.</p>
+                    
+                    <p>Whether you're looking for epic adventures, supernatural comedy, or emotional storytelling, these three shows offer something truly extraordinary. I've created this space to dive deep into what makes Hunter x Hunter, One Piece, and What We Do In The Shadows so remarkable, and hopefully inspire you to discover or rediscover these amazing series.</p>
+                </section>
+
+                <!-- Show Cards - 3 interactive buttons -->
+                <section class="shows-preview">
+                    <h2>My Three Favorite Shows</h2>
+                    <p>Each of these series has captured my imagination in different ways. From the intricate power systems and emotional depth of Hunter x Hunter to the endless adventure and friendship themes of One Piece, and the funny supernatural antics of What We Do In The Shadows, these shows represent the pinnacle of their respective genres.</p>
+                    
+                    <div class="shows-grid">
+                        <div class="show-card">
+                            <h3>Hunter x Hunter</h3>
+                            <p>A masterpiece of anime storytelling with complex characters and an intricate magic system that explores themes of friendship, growth, and moral ambiguity.</p>
+                        </div>
+                        
+                        <div class="show-card">
+                            <h3>One Piece</h3>
+                            <p>A pirate adventure following Monkey D. Luffy and his crew as they search for the One Piece to become the king of the pirates.</p>
+                        </div>
+                        
+                        <div class="show-card">
+                            <h3>What We Do In The Shadows</h3>
+                            <p>A mockumentary about vampire flatmates navigating modern life in Staten Island, blending adult comedy with fantasy elements.</p>
+                        </div>
+                    </div>
+                </section>
+            </div>
+        </main>
+
+        <!-- Shows List Page -->
+        <section id="showsList" class="page">
+            <header class="header page-header ui-bar-inherit">
+                <div>
+                    <h1>Shows List</h1>
+                    <p>Browse and filter the shows</p>
+                </div>
+                <div>
+                    <button class="back-btn ui-btn" onclick="history.back()">Back</button>
+                </div>
+            </header>
+            <main class="main">
+                <div class="content">
+                    <input id="filterShows" type="search" placeholder="Filter shows..." style="width:100%;padding:10px;margin:10px 0;border:1px solid #ccc;">
+                    <ul id="showsListUL" style="list-style:none;padding:0;margin:0;">
+                        <li data-genre="anime" style="padding:10px;border-bottom:1px solid #e6d2bb;">★ Hunter x Hunter</li>
+                        <li data-genre="anime" style="padding:10px;border-bottom:1px solid #e6d2bb;">One Piece</li>
+                        <li data-genre="comedy" style="padding:10px;border-bottom:1px solid #e6d2bb;">What We Do In The Shadows</li>
+                        <li data-genre="drama" style="padding:10px;border-bottom:1px solid #e6d2bb;">Breaking Bad</li>
+                        <li data-genre="fantasy" style="padding:10px;border-bottom:1px solid #e6d2bb;">Stranger Things</li>
+                    </ul>
+                </div>
+            </main>
+            <footer class="footer ui-bar-inherit"><p>&copy; 2026 Nico's Favorite Shows</p></footer>
+        </section>
+
+        <!-- Individual Show Pages -->
+        <section id="hunterxhunter" class="page">
+            <header class="header page-header ui-bar-inherit">
+                <h1>Hunter x Hunter</h1>
+                    <button class="back-btn ui-btn" onclick="history.back()">Back</button>
+            </header>
+            <main class="main"><div class="content"><p>Details about Hunter x Hunter...</p></div></main>
+            <footer class="footer ui-bar-inherit"><p>&copy; 2026 Nico's Favorite Shows</p></footer>
+        </section>
+
+        <section id="onepiece" class="page">
+            <header class="header page-header ui-bar-inherit">
+                <h1>One Piece</h1>
+                <button class="back-btn ui-btn" onclick="history.back()">Back</button>
+            </header>
+            <main class="main"><div class="content"><p>Details about One Piece...</p></div></main>
+            <footer class="footer ui-bar-inherit"><p>&copy; 2026 Nico's Favorite Shows</p></footer>
+        </section>
+
+        <section id="shadows" class="page">
+            <header class="header page-header ui-bar-inherit">
+                <h1>What We Do In The Shadows</h1>
+                <button class="back-btn ui-btn" onclick="history.back()">Back</button>
+            </header>
+            <main class="main"><div class="content"><p>Details about What We Do In The Shadows...</p></div></main>
+            <footer class="footer ui-bar-inherit"><p>&copy; 2026 Nico's Favorite Shows</p></footer>
+        </section>
+
+        <!-- Favorites Page with Grid and Panel -->
+        <section id="favorites" class="page">
+            <header class="header page-header ui-bar-inherit">
+                <h1>My Favorites</h1>
+                <button class="back-btn ui-btn" onclick="history.back()">Back</button>
+            </header>
+            <main class="main">
+                <div class="content">
+                    <!-- Navigation Panel -->
+                    <div class="panel ui-body-inherit">
+                        <h3>📌 Favorites Navigation</h3>
+                        <p>Welcome to your personal favorites collection! This page allows you to:</p>
+                        <ul style="margin: 1rem 0; padding-left: 1.5rem;">
+                            <li>Add new favorite shows or items</li>
+                            <li>View all saved favorites in a grid layout</li>
+                            <li>Remove favorites from your collection</li>
+                            <li>All data is stored locally on your device</li>
+                        </ul>
+                        <button id="clearFavoritesBtn" class="ui-btn" style="width:100%">Clear All Favorites</button>
+                    </div>
+
+                    <!-- Add Favorite Form Panel -->
+                    <div class="panel ui-body-inherit">
+                        <h3>➕ Add Your Favorite</h3>
+                        <div class="add-favorite-form">
+                            <label for="favTitle">Title:</label>
+                            <input type="text" id="favTitle" placeholder="Enter show/item title" />
+
+                            <label for="favCategory">Category:</label>
+                            <input type="text" id="favCategory" placeholder="e.g., Anime, Comedy, Drama" />
+
+                            <label for="favDescription">Description:</label>
+                            <textarea id="favDescription" placeholder="Why do you love this show?"></textarea>
+
+                            <button type="button" id="addFavBtn" class="ui-btn">Add to Favorites</button>
+                            <div class="form-message" id="favMessage"></div>
+                        </div>
+                    </div>
+
+                    <!-- Favorites Grid Display -->
+                    <div class="panel ui-body-inherit">
+                        <h3>⭐ Your Favorites Collection (4-Column Grid)</h3>
+                        <div id="favoritesGridContainer">
+                            <div class="favorites-grid" id="favoritesGrid">
+                                <!-- Favorites will be populated here by JavaScript -->
+                            </div>
+                            <p id="noFavoritesMsg" style="text-align: center; color: #666; padding: 2rem;">No favorites yet. Add one to get started!</p>
+                        </div>
+                    </div>
+                </div>
+            </main>
+            <footer class="footer ui-bar-inherit"><p>&copy; 2026 Nico's Favorite Shows</p></footer>
+        </section>
+
+        <!-- Survey Form Page -->
+        <section id="surveyForm" class="page">
+            <header class="header page-header ui-bar-inherit">
+                <h1>Survey</h1>
+                <button class="back-btn ui-btn" onclick="history.back()">Back</button>
+            </header>
+            <main class="main">
+                <div class="content">
+                    <h2>Tell me about your preferences</h2>
+                    <form id="nicoForm">
+                        <label for="name">Your Name:</label><br>
+                        <input type="text" id="name" name="name" required style="width:100%;padding:8px;margin:6px 0;border:1px solid #ccc;"><br>
+
+                        <label for="email">Email:</label><br>
+                        <input type="email" id="email" name="email" required style="width:100%;padding:8px;margin:6px 0;border:1px solid #ccc;"><br>
+
+                        <label for="favoriteShow">Favorite Show:</label><br>
+                        <select id="favoriteShow" name="favoriteShow" style="width:100%;padding:8px;margin:6px 0;border:1px solid #ccc;">
+                            <option value="">-- Select --</option>
+                            <option>Hunter x Hunter</option>
+                            <option>One Piece</option>
+                            <option>What We Do In The Shadows</option>
+                        </select><br>
+
+                        <label for="hours">Hours Watched Per Week:</label><br>
+                        <input type="number" id="hours" name="hours" min="0" max="168" style="width:100%;padding:8px;margin:6px 0;border:1px solid #ccc;"><br>
+
+                        <fieldset style="border:0;padding:0;margin:6px 0;">
+                            <legend>Preferred Tone:</legend>
+                            <label><input type="radio" name="tone" value="Light" checked> Light</label>
+                            <label style="margin-left:10px;"><input type="radio" name="tone" value="Serious"> Serious</label>
+                        </fieldset>
+
+                        <label for="comments">Comments:</label><br>
+                        <textarea id="comments" name="comments" rows="3" style="width:100%;padding:8px;margin:6px 0;border:1px solid #ccc;"></textarea><br>
+
+                        <button type="submit" class="ui-btn">Submit</button>
+                    </form>
+                    <div id="formMsg" style="margin-top:10px;display:none;padding:8px;border-radius:4px;background:#d4edda;color:#155724;border:1px solid #c3e6cb;"></div>
+                </div>
+            </main>
+            <footer class="footer ui-bar-inherit"><p>&copy; 2026 Nico's Favorite Shows</p></footer>
+        </section>
+
+        <!-- Responses Page -->
+        <section id="responses" class="page">
+            <header class="header page-header ui-bar-inherit">
+                <h1>Saved Responses</h1>
+                <button class="back-btn ui-btn" onclick="history.back()">Back</button>
+            </header>
+            <main class="main">
+                <div class="content">
+                    <ul id="responsesUL" style="list-style:none;padding:0;margin:0;"></ul>
+                        <button id="clearAll" class="ui-btn" style="margin-top:10px">Clear All</button>
+                </div>
+            </main>
+            <footer class="footer ui-bar-inherit"><p>&copy; 2026 Nico's Favorite Shows</p></footer>
+        </section>
+
+        <!-- Footer with Copyright Bar -->
+        <footer class="footer ui-bar-inherit">
+            <p>&copy; 2026 Nico's Favorite Shows. All rights reserved.</p>
+        </footer>
+        </div>
+
+        <script>
+        // Simple router: show page matching hash and apply theme mapping
+        function showPage(id) {
+                    var pages = document.querySelectorAll('.page');
+                    pages.forEach(function(p){ 
+                        p.classList.remove('active');
+                        Array.from(p.classList).forEach(function(c){ if (c.indexOf('ui-page-theme-') === 0) p.classList.remove(c); });
+                    });
+            var el = document.getElementById(id);
+            if (el) {
+                el.classList.add('active');
+                // Theme mapping: A = default (home + secondary pages),
+                // B = One Piece, C = Hunter x Hunter, D = What We Do In The Shadows
+                var themeMap = {
+                    home: 'a',
+                    showsList: 'a',
+                    favorites: 'a',
+                    surveyForm: 'a',
+                    responses: 'a',
+                    onepiece: 'b',
+                    hunterxhunter: 'c',
+                    shadows: 'd'
+                };
+                var theme = themeMap[id] || 'a';
+
+                // Apply theme attribute/classes to body and active page compatible with jQuery Mobile theme CSS
+                var body = document.body;
+                Array.from(body.classList).forEach(function(c){ if (c.indexOf('theme-') === 0 || c.indexOf('ui-body-') === 0) body.classList.remove(c); });
+                body.classList.add('theme-' + theme);
+                body.classList.add('ui-body-' + theme);
+                body.setAttribute('data-theme', theme);
+                el.setAttribute('data-theme', theme);
+                // add jQuery Mobile page theme class to the active page element
+                Array.from(el.classList).forEach(function(c){ if (c.indexOf('ui-page-theme-') === 0) el.classList.remove(c); });
+                el.classList.add('ui-page-theme-' + theme);
+            }
+        }
+
+        function router() {
+            var id = (location.hash && location.hash.length>1) ? location.hash.slice(1) : 'home';
+            showPage(id);
+            if (id === 'responses') renderResponses();
+        }
+
+        window.addEventListener('hashchange', router);
+        window.addEventListener('load', function(){
+            // Make sure at least home is visible
+            router();
+            // attach filter handler
+            var filter = document.getElementById('filterShows');
+            if (filter) {
+                filter.addEventListener('input', function(){
+                    var q = this.value.toLowerCase();
+                    var items = document.querySelectorAll('#showsListUL li');
+                    items.forEach(function(li){
+                        if (!q || li.textContent.toLowerCase().indexOf(q) !== -1) li.style.display = '';
+                        else li.style.display = 'none';
+                    });
+                });
+            }
+
+            // attach form submit
+            var form = document.getElementById('nicoForm');
+            if (form) {
+                form.addEventListener('submit', function(e){
+                    e.preventDefault();
+                    var obj = {
+                        name: document.getElementById('name').value || '',
+                        email: document.getElementById('email').value || '',
+                        favoriteShow: document.getElementById('favoriteShow').value || '',
+                        hours: document.getElementById('hours').value || '',
+                        tone: (document.querySelector('input[name="tone"]:checked')||{}).value || '',
+                        comments: document.getElementById('comments').value || '',
+                        submittedAt: new Date().toISOString()
+                    };
+                    try {
+                        var arr = JSON.parse(localStorage.getItem('nicoResponses') || '[]');
+                        arr.push(obj);
+                        localStorage.setItem('nicoResponses', JSON.stringify(arr));
+                        var msg = document.getElementById('formMsg');
+                        if (msg) { msg.textContent = 'Saved locally. Thank you ' + (obj.name || 'guest') + '!'; msg.style.display = 'block'; }
+                        setTimeout(function(){ if (form) form.reset(); location.hash = '#responses'; }, 700);
+                    } catch(err){ console.error(err); }
+                });
+            }
+
+            // clear all button
+            var clearBtn = document.getElementById('clearAll');
+            if (clearBtn) clearBtn.addEventListener('click', function(){
+                if (confirm('Clear all saved responses?')) { localStorage.removeItem('nicoResponses'); renderResponses(); }
+            });
+
+            // Favorites functionality
+            var addFavBtn = document.getElementById('addFavBtn');
+            if (addFavBtn) {
+                addFavBtn.addEventListener('click', function(){
+                    var title = document.getElementById('favTitle').value.trim();
+                    var category = document.getElementById('favCategory').value.trim();
+                    var description = document.getElementById('favDescription').value.trim();
+                    
+                    var msgEl = document.getElementById('favMessage');
+                    if (!title) {
+                        msgEl.textContent = 'Please enter a title!';
+                        msgEl.className = 'form-message error-msg';
+                        msgEl.style.display = 'block';
+                        return;
+                    }
+
+                    var fav = {
+                        id: Date.now(),
+                        title: title,
+                        category: category || 'Uncategorized',
+                        description: description,
+                        addedAt: new Date().toISOString()
+                    };
+
+                    try {
+                        var favs = JSON.parse(localStorage.getItem('myFavorites') || '[]');
+                        favs.push(fav);
+                        localStorage.setItem('myFavorites', JSON.stringify(favs));
+                        
+                        msgEl.textContent = '✓ Added to favorites!';
+                        msgEl.className = 'form-message success-msg';
+                        msgEl.style.display = 'block';
+                        
+                        document.getElementById('favTitle').value = '';
+                        document.getElementById('favCategory').value = '';
+                        document.getElementById('favDescription').value = '';
+                        
+                        renderFavorites();
+                        
+                        setTimeout(function(){ msgEl.style.display = 'none'; }, 3000);
+                    } catch(err) {
+                        msgEl.textContent = 'Error saving favorite: ' + err.message;
+                        msgEl.className = 'form-message error-msg';
+                        msgEl.style.display = 'block';
+                        console.error(err);
+                    }
+                });
+            }
+
+            var clearFavBtn = document.getElementById('clearFavoritesBtn');
+            if (clearFavBtn) {
+                clearFavBtn.addEventListener('click', function(){
+                    if (confirm('Clear all favorites? This cannot be undone.')) {
+                        localStorage.removeItem('myFavorites');
+                        renderFavorites();
+                    }
+                });
+            }
+
+            renderFavorites();
+        });
+
+        // Render responses list
+        function renderResponses(){
+            var ul = document.getElementById('responsesUL');
+            if (!ul) return;
+            ul.innerHTML = '';
+            var arr = [];
+            try { arr = JSON.parse(localStorage.getItem('nicoResponses') || '[]'); } catch(e){ arr = []; }
+            if (!arr.length) {
+                var li = document.createElement('li'); li.textContent = 'No saved responses.'; li.style.padding='10px'; ul.appendChild(li); return;
+            }
+            arr.forEach(function(r){
+                var li = document.createElement('li');
+                li.style.padding = '10px'; li.style.borderBottom = '1px solid #e6d2bb';
+                var when = r.submittedAt ? new Date(r.submittedAt).toLocaleString() : '';
+                li.innerHTML = '<strong>' + (r.name || 'Guest') + '</strong> (' + (r.email||'') + ') — ' + (r.favoriteShow||'') + ' — ' + (r.hours||'') + ' hrs<br><small>' + when + '</small><p>' + (r.comments||'') + '</p>';
+                ul.appendChild(li);
+            });
+        }
+
+        // Render favorites from Web Storage
+        function renderFavorites(){
+            var grid = document.getElementById('favoritesGrid');
+            var noMsg = document.getElementById('noFavoritesMsg');
+            
+            if (!grid) return;
+            
+            grid.innerHTML = '';
+            var favorites = [];
+            
+            try {
+                favorites = JSON.parse(localStorage.getItem('myFavorites') || '[]');
+            } catch(e) {
+                favorites = [];
+            }
+
+            if (!favorites.length) {
+                grid.style.display = 'none';
+                noMsg.style.display = 'block';
+                return;
+            }
+
+            grid.style.display = 'grid';
+            noMsg.style.display = 'none';
+
+            favorites.forEach(function(fav) {
+                var item = document.createElement('div');
+                item.className = 'favorite-item';
+                var addedDate = new Date(fav.addedAt).toLocaleDateString();
+                item.innerHTML = 
+                    '<h4>' + escapeHtml(fav.title) + '</h4>' +
+                    '<p><strong>Category:</strong> ' + escapeHtml(fav.category) + '</p>' +
+                    '<p>' + escapeHtml(fav.description) + '</p>' +
+                    '<p><small>Added: ' + addedDate + '</small></p>' +
+                    '<button class="remove-btn" data-id="' + fav.id + '">Remove</button>';
+                
+                var removeBtn = item.querySelector('.remove-btn');
+                removeBtn.addEventListener('click', function(){
+                    removeFavorite(fav.id);
+                });
+                
+                grid.appendChild(item);
+            });
+        }
+
+        // Remove a favorite by ID
+        function removeFavorite(id){
+            try {
+                var favorites = JSON.parse(localStorage.getItem('myFavorites') || '[]');
+                favorites = favorites.filter(function(f){ return f.id !== id; });
+                localStorage.setItem('myFavorites', JSON.stringify(favorites));
+                renderFavorites();
+            } catch(err) {
+                console.error('Error removing favorite:', err);
+            }
+        }
+
+        // Escape HTML to prevent XSS
+        function escapeHtml(text) {
+            if (!text) return '';
+            var div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+        </script>
+</body>
+</html>
